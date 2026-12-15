@@ -1,4 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap');
+/* Orbitron (variable, latin subset) bundled locally — SIL OFL 1.1,
+   see fonts/LICENSE-Orbitron.txt */
+@font-face {
+    font-family: 'Orbitron';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url(./fonts/orbitron-latin-var.woff2) format('woff2');
+}
 
 /* ----- Base Styles ----- */
 .magik-big-integer-wrapper {

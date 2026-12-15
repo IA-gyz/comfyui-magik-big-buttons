@@ -1,4 +1,11 @@
 import { app } from "../../scripts/app.js";
+import {
+    forwardWheelToLiteGraph,
+    maybeStartCanvasPan,
+    createModalOverlay,
+    createModalRow,
+    createModalButtons,
+} from "./magik_shared.js";
 
 const THEMES = [
     "cyberpunk", "steampunk", "minimal", "glass", "retro",
@@ -27,7 +34,7 @@ const THEME_DEFAULTS = {
 };
 
 const MagikBigIntegerExtension = {
-    name: "CRT.MagikBigInteger.UI",
+    name: "Magik.BigInteger.UI",
 
     async beforeRegisterNodeDef(nodeType, nodeData, app) {
         if (nodeData.name !== "MagikBigIntegerNode") return;
@@ -66,11 +73,7 @@ const MagikBigIntegerExtension = {
             this.title = "";
 
             // Find the widget by its new name "bigIntegerValue"
-            const bigIntegerValueWidget = this.widgets.find(w => w.name === "bigIntegerValue"); // <-- changed
-            console.log("🔍 bigIntegerValueWidget.options:", JSON.stringify(bigIntegerValueWidget.options, null, 2));
-            console.log("🔍 bigIntegerValueWidget.options.step:", bigIntegerValueWidget.options.step);
-            console.log("🔍 bigIntegerValueWidget.options.step2:", bigIntegerValueWidget.options.step2);
-            console.log("🔍 this.properties before merge:", JSON.stringify(this.properties));
+            const bigIntegerValueWidget = this.widgets.find(w => w.name === "bigIntegerValue");
             bigIntegerValueWidget.hidden = true;
             this.bigIntegerValueWidget = bigIntegerValueWidget; // <-- store with new name
 
@@ -250,8 +253,7 @@ const MagikBigIntegerExtension = {
             this._updateAriaAttributes(); // set initial values
 
             // Modal overlay (to be appended to body)
-            this.modalOverlay = document.createElement("div");
-            this.modalOverlay.className = "magik-big-integer-modal-overlay";
+            this.modalOverlay = createModalOverlay("magik-big-integer-modal-overlay");
             this.modal = this._buildModal(this.modalOverlay);
             document.body.appendChild(this.modalOverlay);
         };
@@ -440,39 +442,8 @@ const MagikBigIntegerExtension = {
             // Canvas pan/zoom passthrough: let wheel (over sliders/buttons/
             // background, not the bigInteger itself) and middle-mouse drag still
             // reach the LiteGraph canvas, same pattern as Magik Mega Panel.
-            this.wrapper.addEventListener("wheel", (e) => this._forwardWheelToLiteGraph(e), { passive: false });
-            this.wrapper.addEventListener("pointerdown", (e) => this._maybeStartCanvasPan(e));
-        };
-
-        nodeType.prototype._forwardWheelToLiteGraph = function (e) {
-            const canvas = app.canvas;
-            if (!canvas) return;
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof canvas.processMouseWheel === "function") {
-                canvas.processMouseWheel(e);
-                return;
-            }
-            const canvasEl = canvas.canvas;
-            if (!canvasEl) return;
-            canvasEl.dispatchEvent(new WheelEvent("wheel", {
-                deltaX: e.deltaX, deltaY: e.deltaY, deltaZ: e.deltaZ,
-                deltaMode: e.deltaMode,
-                clientX: e.clientX, clientY: e.clientY,
-                screenX: e.screenX, screenY: e.screenY,
-                ctrlKey: e.ctrlKey, shiftKey: e.shiftKey,
-                altKey: e.altKey, metaKey: e.metaKey,
-                bubbles: true, cancelable: true, composed: true,
-            }));
-        };
-
-        nodeType.prototype._maybeStartCanvasPan = function (e) {
-            if (e.button !== 1) return;
-            const canvas = app.canvas;
-            if (!canvas || typeof canvas.processMouseDown !== "function") return;
-            e.preventDefault();
-            e.stopPropagation();
-            canvas.processMouseDown(e);
+            this.wrapper.addEventListener("wheel", forwardWheelToLiteGraph, { passive: false });
+            this.wrapper.addEventListener("pointerdown", maybeStartCanvasPan);
         };
 
         nodeType.prototype._setupResizeObserver = function () {
@@ -614,15 +585,8 @@ const MagikBigIntegerExtension = {
             title.textContent = "Big Integer Settings";
             modal.appendChild(title);
 
-            const createRow = (labelText, input) => {
-                const row = document.createElement("div");
-                row.className = "magik-big-integer-modal-row";
-                const label = document.createElement("label");
-                label.textContent = labelText;
-                row.appendChild(label);
-                row.appendChild(input);
-                return row;
-            };
+            const createRow = (labelText, input) =>
+                createModalRow("magik-big-integer-modal-row", labelText, input);
 
             // Inputs
             const titleInput = document.createElement("input");
@@ -681,17 +645,10 @@ const MagikBigIntegerExtension = {
             modal.appendChild(createRow("Color:", colorInput));
             modal.appendChild(createRow("Shape:", shapeSelect));
 
-            const buttons = document.createElement("div");
-            buttons.className = "magik-big-integer-modal-buttons";
-            const saveBtn = document.createElement("button");
-            saveBtn.className = "magik-big-integer-modal-button save";
-            saveBtn.textContent = "Save";
-            const cancelBtn = document.createElement("button");
-            cancelBtn.className = "magik-big-integer-modal-button";
-            cancelBtn.textContent = "Cancel";
-
-            buttons.appendChild(cancelBtn);
-            buttons.appendChild(saveBtn);
+            const { buttons, saveBtn, cancelBtn } = createModalButtons(
+                "magik-big-integer-modal-buttons",
+                "magik-big-integer-modal-button"
+            );
             modal.appendChild(buttons);
             overlay.appendChild(modal);
 

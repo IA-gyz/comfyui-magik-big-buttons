@@ -3,14 +3,12 @@ class MagikBigIntegerNode:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "bigIntegerValue": (  # <-- changed from "value" to "bigIntegerValue"
+                "bigIntegerValue": (
                     "INT",
                     {
                         "default": 1,
                         "min": 1,
                         "max": 999999,
-                        "step": 1,
-                        "widget": "magik_big_integer",
                     },
                 ),
             }
@@ -19,7 +17,7 @@ class MagikBigIntegerNode:
     RETURN_TYPES = ("INT",)
     RETURN_NAMES = (" ",)
     FUNCTION = "get_value"
-    CATEGORY = "CRT/Utils/UI"
+    CATEGORY = "Magik/Widget"
 
-    def get_value(self, bigIntegerValue):  # <-- parameter name updated to match
+    def get_value(self, bigIntegerValue):
         return (bigIntegerValue,)

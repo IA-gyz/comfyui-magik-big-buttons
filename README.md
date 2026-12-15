@@ -17,6 +17,20 @@ Clone into ComfyUI's `custom_nodes` directory and restart ComfyUI:
 git clone https://github.com/IA-gyz/comfyui-magik-big-buttons.git
 ```
 
+## Tests
+
+Backend contract tests (registration, input/output schemas, pass-through
+behaviour) plus static frontend consistency guards. No ComfyUI runtime needed:
+
+```bash
+python3 tests/test_backend.py
+```
+
+## Fonts
+
+The Orbitron font is bundled locally (`js/fonts/`, SIL OFL 1.1 — see
+`js/fonts/LICENSE-Orbitron.txt`); no external font requests are made at runtime.
+
 ## License
 
 MIT
